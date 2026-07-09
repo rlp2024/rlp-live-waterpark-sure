@@ -127,6 +127,11 @@ if (($booking_details['payment_status'] ?? '') === 'pending' && !in_array($payme
     $stmt = $pdo->prepare("UPDATE bookings SET payment_status = 'paid' WHERE booking_id = ?");
     $stmt->execute([$booking_id]);
     $booking_details['payment_status'] = 'paid';
+
+    // --- Sync sa turnstile gate (ligtas/inert hangga't walang GATE_AUTH_KEY) ---
+    // Kiosk CARD booking: dito na-'paid', kaya dito i-push sa gate.
+    try { require_once __DIR__ . '/gate_sync.php'; gate_push_booking($pdo, (int)$booking_id); }
+    catch (\Throwable $e) { @error_log('gate_push_booking failed (kiosk_success): ' . $e->getMessage()); }
 }
 
 // ============================================================
