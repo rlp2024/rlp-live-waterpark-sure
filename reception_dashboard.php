@@ -2219,11 +2219,16 @@ td{ padding:15px; border-bottom:1px solid #f0f0f0; vertical-align:middle; font-s
                             <div class="scan-text">SCAN TO PAY</div>
                         </div>
                     </div>
-                    <script>setTimeout(() => { window.print(); }, 800);<\/script>
                 </body>
                 </html>
             `);
             printWindow.document.close();
+            // IWAS-BUG: dati may naka-embed na inline script tag dito sa loob ng
+            // document.write. Kapag hindi na-escape ang closing tag nito, isinasara
+            // nang maaga ang OUTER inline script kaya nagiging plain text ang lahat
+            // ng JS pagkatapos (patay ang Receive Cash / Decline). I-print na lang
+            // mula dito pagkatapos mag-load ng QR image -- walang embedded script.
+            setTimeout(() => { try { printWindow.focus(); printWindow.print(); } catch (e) {} }, 800);
         }
 
         function downloadQRCard(qrCode, custName, walletId) {
